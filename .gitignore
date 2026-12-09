@@ -1,0 +1,59 @@
+# ==============================================================================
+# NODE / REACT / VITE SPECIFIC
+# ==============================================================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Production build output (generated via CI/CD pipeline)
+dist/
+build/
+
+# Local environment variables (security)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# ==============================================================================
+# TERRAFORM SPECIFIC
+# ==============================================================================
+# Local Terraform cache and provider binaries (including subdirectories)
+**/.terraform/*
+
+# Local state files (replaced by remote S3 backend)
+*.tfstate
+*.tfstate.*
+
+# Crash logs, sensitive variable files, and local overrides
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Local CLI configuration files
+.terraformrc
+terraform.rc
+
+# Security: Local SSH keys and certificates
+*.pem
+*_key
+*_key.pub
+
+# ==============================================================================
+# SYSTEM SPECIFIC
+# ==============================================================================
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
