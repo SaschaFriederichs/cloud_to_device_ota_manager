@@ -57,7 +57,7 @@ resource "aws_subnet" "private_subnet_1" {
   vpc_id                  = aws_vpc.vpc.id # Association to the VPC
   cidr_block              = var.cidr_blocks[3]
   availability_zone       = var.availability_zones[0] # Association to AZ1
-  map_public_ip_on_launch = false # prevent assignment of public IPs
+  map_public_ip_on_launch = false                     # prevent assignment of public IPs
 }
 
 # Association of private subnet 1 in AZ 1 to private route table of the VPC
@@ -71,7 +71,7 @@ resource "aws_subnet" "private_subnet_2" {
   vpc_id                  = aws_vpc.vpc.id # Association to the VPC
   cidr_block              = var.cidr_blocks[4]
   availability_zone       = var.availability_zones[1] # Association to AZ2
-  map_public_ip_on_launch = false # prevent assignment of public IPs
+  map_public_ip_on_launch = false                     # prevent assignment of public IPs
 }
 
 # Association of private subnet 2 in AZ 2 to private route table of the VPC
@@ -85,7 +85,7 @@ resource "aws_route_table_association" "private_route_table_association_2" {
 # The ALB needs a security group
 # The security group decides which protocols to which ports are allowed
 resource "aws_security_group" "alb_security_group" {
-  name = "alb-security-group"
+  name   = "alb-security-group"
   vpc_id = aws_vpc.vpc.id
 
   ingress { # in from any IP address to port 80 TCP 
@@ -106,10 +106,10 @@ resource "aws_security_group" "alb_security_group" {
 # Application load balancer of the VPC located in public subnets 1 and 2
 # It is responsible for routing to targets in private subnet 1 or 2
 resource "aws_lb" "application_load_balancer" {
-  name = "public-alb"
-  internal = false
+  name               = "public-alb"
+  internal           = false
   load_balancer_type = "application"
-  security_groups = [aws_security_group.alb_security_group.id]
+  security_groups    = [aws_security_group.alb_security_group.id]
 
   subnets = [
     aws_subnet.public_subnet_1.id,
@@ -124,9 +124,9 @@ resource "aws_security_group" "private_app_security_group" {
 
   # Allows incoming traffic to private subnets only from ALB port 80 TCP
   ingress {
-    from_port       = 80
-    to_port         = 80
-    protocol        = "tcp"
+    from_port = 80
+    to_port   = 80
+    protocol  = "tcp"
     # Connection of private security group to ALB
     security_groups = [aws_security_group.alb_security_group.id]
   }
@@ -146,7 +146,7 @@ resource "aws_lb_target_group" "ota_target_group" {
   port        = 80
   protocol    = "HTTP"
   vpc_id      = aws_vpc.vpc.id # Association to the VPC
-  target_type = "ip" # Mandatory for Amazon ECS Fargate
+  target_type = "ip"           # Mandatory for Amazon ECS Fargate
 
   health_check {
     path                = "/"
