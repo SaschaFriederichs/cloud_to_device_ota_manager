@@ -127,6 +127,7 @@ resource "aws_security_group" "private_app_security_group" {
     from_port       = 80
     to_port         = 80
     protocol        = "tcp"
+    # Connection of private security group to ALB
     security_groups = [aws_security_group.alb_security_group.id]
   }
 
@@ -138,14 +139,13 @@ resource "aws_security_group" "private_app_security_group" {
   }
 }
 
-#
-# 
 # Target group for ECS Fargate containers in private subnets 1 and 2
+# The target group serves as address book and heath check for the ALB
 resource "aws_lb_target_group" "ota_target_group" {
   name        = "ota-target-group"
   port        = 80
   protocol    = "HTTP"
-  vpc_id      = aws_vpc.vpc.id
+  vpc_id      = aws_vpc.vpc.id # Association to the VPC
   target_type = "ip" # Mandatory for Amazon ECS Fargate
 
   health_check {
