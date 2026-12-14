@@ -15,7 +15,7 @@ resource "aws_ecs_cluster_capacity_providers" "cloud_to_device_ota_manager_capac
 }
 
 # ECS service
-resource "aws_ecs_service" "retail_store" {
+resource "aws_ecs_service" "cloud_to_device_ota_manager_service" {
   name                              = "cloud-to-device-ota-manager-fargate-service"
   cluster                           = aws_ecs_cluster.cloud_to_device_ota_manager_cluster.id
   task_definition                   = "cloud-to-device-fargate-task"
@@ -27,8 +27,8 @@ resource "aws_ecs_service" "retail_store" {
 
   network_configuration {
     subnets = [
-      aws_subnet.private_subnet_1,
-      aws_subnet.private_subnet_2
+      aws_subnet.private_subnet_1.id,
+      aws_subnet.private_subnet_2.id
     ]
     security_groups  = [aws_security_group.private_app_security_group.id]
     assign_public_ip = false
