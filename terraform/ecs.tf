@@ -1,3 +1,9 @@
+# Required for ECS is
+# - Cluster
+# - Capacity provider
+# - Task
+# - Service
+
 # Cloud-to-Device OTA Manager ECS cluster definition
 resource "aws_ecs_cluster" "cloud_to_device_ota_manager_cluster" {
   name = "cloud-to-device-ota-manager-cluster"
@@ -14,11 +20,35 @@ resource "aws_ecs_cluster_capacity_providers" "cloud_to_device_ota_manager_capac
   }
 }
 
-# ECS service
+# ECS task definition
+resource "aws_ecs_task_definition" "cloud_to_device_ota_manager_task" {
+  family                   = "cloud-to-device-ota-manager-fargate-task"
+  requires_compatibilities = ["FARGATE"]
+  network_mode             = "awsvpc"
+  cpu                      = "256"
+  memory                   = "512"
+
+  container_definitions = jsonencode([
+    {
+      name      = "cloud-to-device-ota-manager-container"
+      image     = "nginx:latest" # Hier dein eigenes Docker-Image eintragen
+      essential = true
+      portMappings = [
+        {
+          containerPort = 80
+          hostPort      = 80
+          protocol      = "tcp"
+        }
+      ]
+    }
+  ])
+}
+
+# ECS service definition
 resource "aws_ecs_service" "cloud_to_device_ota_manager_service" {
   name                              = "cloud-to-device-ota-manager-fargate-service"
   cluster                           = aws_ecs_cluster.cloud_to_device_ota_manager_cluster.id
-  task_definition                   = "cloud-to-device-fargate-task"
+  task_definition                   = aws_ecs_task_definition.cloud_to_device_ota_manager_task.arn
   desired_count                     = 2
   launch_type                       = "FARGATE"
   platform_version                  = "LATEST"
@@ -40,5 +70,6 @@ resource "aws_ecs_service" "cloud_to_device_ota_manager_service" {
     container_port   = 80
   }
 }
+
 
 
