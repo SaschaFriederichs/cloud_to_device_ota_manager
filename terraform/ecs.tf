@@ -3,6 +3,7 @@ resource "aws_ecs_cluster" "cloud_to_device_ota_manager_cluster" {
   name = "cloud-to-device-ota-manager-cluster"
 }
 
+# ECS cluster capacity-provider
 resource "aws_ecs_cluster_capacity_providers" "cloud_to_device_ota_manager_capacity_provider" {
   cluster_name       = aws_ecs_cluster.cloud_to_device_ota_manager_cluster.name
   capacity_providers = ["FARGATE"]
@@ -12,3 +13,32 @@ resource "aws_ecs_cluster_capacity_providers" "cloud_to_device_ota_manager_capac
     weight            = 1
   }
 }
+
+# ECS service
+resource "aws_ecs_service" "retail_store" {
+  name                              = "cloud-to-device-ota-manager-fargate-service"
+  cluster                           = aws_ecs_cluster.cloud_to_device_ota_manager_cluster.id
+  task_definition                   = "cloud-to-device-fargate-task"
+  desired_count                     = 2
+  launch_type                       = "FARGATE"
+  platform_version                  = "LATEST"
+  health_check_grace_period_seconds = 300
+  enable_execute_command            = true
+
+  network_configuration {
+    subnets = [
+      aws_subnet.private_subnet_1,
+      aws_subnet.private_subnet_2
+    ]
+    security_groups  = [aws_security_group.private_app_security_group.id]
+    assign_public_ip = false
+  }
+
+  load_balancer {
+    target_group_arn = aws_lb_target_group.ota_target_group.arn
+    container_name   = "cloud-to-device-ota-manager-container"
+    container_port   = 80
+  }
+}
+
+
