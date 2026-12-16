@@ -1,4 +1,4 @@
-# Required for ECS is
+# Required ECS setup for Cloud-to-Device OTA Manager
 # - Cluster
 # - Capacity provider
 # - Task

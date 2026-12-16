@@ -1,3 +1,28 @@
+# Required network setup for Cloud-to-Device OTA Manager
+# - VPC
+# - Public internet gateway
+# - Public route table
+# - Public subnet 1
+# - Route table association of public subnet 1 to public route table
+# - Public subnet 2
+# - Route table association of public subnet 2 to public route table
+# - Private route table
+# - Private subnet 1
+# - Route table association of private subnet 1 to private route table
+# - Private subnet 2
+# - Route table association of private subnet 2 to private route table
+# - Load balancer security group for public instances
+# - Application load balancer
+# - Security group for private subnets
+# - Target group for ECS Fargate
+# - Listener for the application load balancer
+# - Security group for VPC interface endpoints
+# - Interface endpoint for ECR API
+# - Interface endpoint for Docker image pulling
+# - Interface endpoint for CloudWatch logs
+# - Gateway endpoint for S3
+# - Gateway endpoint for DynamoDB
+
 # The VPC
 resource "aws_vpc" "vpc" {
   cidr_block = var.cidr_blocks[0]
